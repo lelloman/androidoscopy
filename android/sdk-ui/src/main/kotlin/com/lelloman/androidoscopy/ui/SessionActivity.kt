@@ -3,6 +3,7 @@ package com.lelloman.androidoscopy.ui
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -62,10 +63,10 @@ class SessionActivity : ComponentActivity() {
                             OutlinedButton(onClick = { DashboardActivity.launch(this@SessionActivity) }) { Text("Open dashboard") }
                         } else {
                             Button(onClick = {
-                                if (Build.VERSION.SDK_INT >= 37 && applicationInfo.targetSdkVersion >= 37 && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != 0) {
+                                // Without the permission this fails and says whether to grant or to declare it.
+                                error = runCatching { Androidoscopy.startSession() }.exceptionOrNull()?.message
+                                if (Build.VERSION.SDK_INT >= 37 && applicationInfo.targetSdkVersion >= 37 && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED)
                                     localNetwork.launch("android.permission.ACCESS_LOCAL_NETWORK")
-                                    error = "Grant local network access, then start the session."
-                                } else error = runCatching { Androidoscopy.startSession() }.exceptionOrNull()?.message
                             }) { Text("Start diagnostic session") }
                         }
                         (error ?: state.reason)?.let { Text(it) }

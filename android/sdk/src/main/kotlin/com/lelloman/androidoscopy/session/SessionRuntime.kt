@@ -4,10 +4,10 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import com.lelloman.androidoscopy.*
 import com.lelloman.androidoscopy.data.DataProvider
 import com.lelloman.androidoscopy.protocol.LogLevel
@@ -67,7 +67,14 @@ internal class SessionRuntime(val app: Application, val config: AndroidoscopyCon
             override fun onActivitySaveInstanceState(activity: Activity, saved: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })
-        if (tlsProvider != null && debug && config.sessionMode == SessionMode.AUTO) start()
+        if (tlsProvider != null && debug && config.sessionMode == SessionMode.AUTO) {
+            // Nobody asked for this session, so a missing permission must not crash the app's launch.
+            val problem = app.localNetworkProblem()
+            if (problem == null) start() else {
+                Log.w("Androidoscopy", "Diagnostic session not started: $problem")
+                state.value = SessionState(reason = problem)
+            }
+        }
     }
 
     fun start(timeout: Duration? = null) = synchronized(lock) {
@@ -75,8 +82,7 @@ internal class SessionRuntime(val app: Application, val config: AndroidoscopyCon
         if (isActive) return@synchronized
         if (generation != null) stop("Session expired")
         check(debug || foreground) { "Start diagnostics from a foreground Activity" }
-        if (Build.VERSION.SDK_INT >= 37 && app.applicationInfo.targetSdkVersion >= 37)
-            check(app.checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") == PackageManager.PERMISSION_GRANTED) { "Local network permission required" }
+        app.localNetworkProblem()?.let { error(it) }
         clock.start(if (debug) null else (timeout ?: config.releaseIdleTimeout).inWholeMilliseconds)
         val id = UUID.randomUUID().toString()
         generation = id
