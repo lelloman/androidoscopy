@@ -12,16 +12,15 @@ internal const val LOCAL_NETWORK_NOT_DECLARED =
 internal const val LOCAL_NETWORK_NOT_GRANTED = "Grant local network access, then start the session."
 
 /** Why a session cannot use the local network, or null when it can. */
-internal fun localNetworkProblem(deviceSdk: Int, targetSdk: Int, granted: () -> Boolean, declared: () -> Boolean): String? = when {
-    // Below target 37 access comes with INTERNET, unless the app declares the permission.
-    deviceSdk < 37 || targetSdk < 37 || granted() -> null
+internal fun localNetworkProblem(deviceSdk: Int, granted: () -> Boolean, declared: () -> Boolean): String? = when {
+    // Below target 37 the permission counts as granted, unless the app declares it: then it must be asked for.
+    deviceSdk < 37 || granted() -> null
     declared() -> LOCAL_NETWORK_NOT_GRANTED
     else -> LOCAL_NETWORK_NOT_DECLARED
 }
 
 internal fun Context.localNetworkProblem(): String? = localNetworkProblem(
     deviceSdk = Build.VERSION.SDK_INT,
-    targetSdk = applicationInfo.targetSdkVersion,
     granted = { checkSelfPermission(ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED },
     declared = {
         packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)

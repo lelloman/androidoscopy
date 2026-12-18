@@ -65,7 +65,7 @@ class SessionActivity : ComponentActivity() {
                             Button(onClick = {
                                 // Without the permission this fails and says whether to grant or to declare it.
                                 error = runCatching { Androidoscopy.startSession() }.exceptionOrNull()?.message
-                                if (Build.VERSION.SDK_INT >= 37 && applicationInfo.targetSdkVersion >= 37 && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED)
+                                if (Build.VERSION.SDK_INT >= 37 && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK") != PackageManager.PERMISSION_GRANTED)
                                     localNetwork.launch("android.permission.ACCESS_LOCAL_NETWORK")
                             }) { Text("Start diagnostic session") }
                         }

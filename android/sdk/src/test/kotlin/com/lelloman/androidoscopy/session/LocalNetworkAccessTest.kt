@@ -6,13 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalNetworkAccessTest {
-    private fun problem(device: Int = 37, target: Int = 37, granted: Boolean = false, declared: Boolean = false) =
-        localNetworkProblem(device, target, { granted }, { declared })
+    private fun problem(device: Int = 37, granted: Boolean = false, declared: Boolean = false) =
+        localNetworkProblem(device, { granted }, { declared })
 
-    @Test fun `older devices and targets need nothing`() {
-        assertNull(problem(device = 36))
-        assertNull(problem(target = 36))
-    }
+    @Test fun `older devices need nothing`() = assertNull(problem(device = 36))
 
     @Test fun `a granted permission is enough`() = assertNull(problem(granted = true, declared = true))
 

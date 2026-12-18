@@ -102,8 +102,9 @@ is cooperative: handlers must not launch unscoped jobs or block indefinitely.
 Release sessions use a connected-device foreground service with a Stop notification.
 Notification permission is requested by sdk-ui on Android 13+. Host apps
 that target SDK 37 or higher must declare `ACCESS_LOCAL_NETWORK` themselves, and
-it must be granted before starting; the session error names whichever is missing. Below target 37, do not declare it: on
-Android 17 that turns off the access `INTERNET` otherwise grants. Wi-Fi/Ethernet IPv4
+it must be granted before starting; the session error names whichever is missing. Below target 37,
+declare it only if the app also requests it at runtime: on Android 17 declaring it turns off
+the access `INTERNET` otherwise grants, and removing it in an update does not turn it back on. Wi-Fi/Ethernet IPv4
 is currently required; no cellular listener is opened. OS process termination ends
 the session; diagnostics never automatically restart a release session.
 
